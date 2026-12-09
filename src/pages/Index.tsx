@@ -1,31 +1,42 @@
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
+import Metrics from '@/components/Metrics';
 import About from '@/components/About';
-import Projects from '@/components/Projects';
 import Experience from '@/components/Experience';
-import SkillsNew from '@/components/SkillsNew';
+import Projects from '@/components/Projects';
+import Terminal from '@/components/Terminal';
+import Skills from '@/components/Skills';
 import Education from '@/components/Education';
 import Contact from '@/components/Contact';
+import { profile } from '@/data/profile';
 
 const Index = () => {
   return (
     <div className="min-h-screen">
       <Navigation />
-      <Hero />
-      <About />
-      <Projects />
-      <Experience />
-      <SkillsNew />
-      <Education />
-      <Contact />
-      
-      {/* Footer */}
-      <footer className="py-8 bg-muted/30 border-t border-border">
-        <div className="section-container">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <p>© 2025 Sahil Sundriyal. All rights reserved.</p>
-            <p>Built with React, TypeScript & Three.js</p>
-          </div>
+      <main>
+        <Hero />
+        <Metrics />
+        <About />
+        <Experience />
+        <Projects />
+        <Terminal />
+        <Skills />
+        <Education />
+        <Contact />
+      </main>
+
+      <footer className="border-t border-border py-8">
+        <div className="section-container flex flex-col items-center justify-between gap-3 font-mono text-xs text-muted-foreground sm:flex-row">
+          <p>
+            &copy; {new Date().getFullYear()} {profile.name}
+          </p>
+          <p>
+            built with React, TypeScript &amp; Tailwind <span className="text-primary">&middot;</span>{' '}
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="hover:text-primary">
+              github
+            </a>
+          </p>
         </div>
       </footer>
     </div>

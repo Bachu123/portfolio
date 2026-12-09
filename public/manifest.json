@@ -1,21 +1,16 @@
 {
-  "name": "Sahil Sundriyal - Portfolio",
-  "short_name": "Sahil Portfolio",
-  "description": "Portfolio of Sahil Sundriyal - Gen-AI Analyst & AI Engineer",
+  "name": "Mubashir Buhari | AI Engineer",
+  "short_name": "Mubashir",
+  "description": "Portfolio of Mubashir Buhari, AI Engineer building production agentic AI systems.",
   "icons": [
     {
-      "src": "/logo.jpg",
-      "sizes": "192x192",
-      "type": "image/jpeg"
-    },
-    {
-      "src": "/logo.jpg",
-      "sizes": "512x512",
-      "type": "image/jpeg"
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ],
-  "theme_color": "#b266ff",
-  "background_color": "#1a0a2e",
+  "theme_color": "#06080d",
+  "background_color": "#06080d",
   "display": "standalone",
   "start_url": "/"
 }

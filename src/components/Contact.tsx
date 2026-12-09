@@ -1,210 +1,160 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Mail, Phone, Linkedin, Github } from 'lucide-react';
-import { useInView } from 'react-intersection-observer';
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Loader2, Mail, Send } from 'lucide-react';
+import SectionHeading from '@/components/SectionHeading';
 import { useToast } from '@/hooks/use-toast';
+import { profile } from '@/data/profile';
+
+const channels = [
+  { icon: Linkedin, label: 'LinkedIn', value: 'mubashir-buhari', href: profile.linkedin },
+  { icon: Github, label: 'GitHub', value: profile.githubHandle, href: profile.github },
+];
+
+const field =
+  'w-full rounded-lg border border-border bg-background/60 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-primary/60 focus:ring-2 focus:ring-primary/20';
 
 export default function Contact() {
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-  
   const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    message: '',
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [sending, setSending] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
+  const copyEmail = async () => {
     try {
-      // Using FormSubmit service - free and works immediately
-      const formDataToSend = new FormData();
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('email', formData.email);
-      formDataToSend.append('message', formData.message);
-      formDataToSend.append('_to', 'sahilsundriyal2004@gmail.com');
-      formDataToSend.append('_subject', `Portfolio Contact Form: Message from ${formData.name}`);
-      formDataToSend.append('_template', 'table');
-      formDataToSend.append('_captcha', 'false');
-
-      const response = await fetch('https://formsubmit.co/ajax/sahilsundriyal2004@gmail.com', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json'
-        },
-        body: JSON.stringify({
-          name: formData.name,
-          email: formData.email,
-          message: formData.message,
-          _subject: `Portfolio Contact Form: Message from ${formData.name}`,
-          _template: 'table',
-          _captcha: 'false'
-        })
-      });
-
-      if (response.ok) {
-        toast({
-          title: "Message sent!",
-          description: "Thank you for reaching out. I'll get back to you soon.",
-        });
-        setFormData({ name: '', email: '', message: '' });
-      } else {
-        throw new Error('Failed to send message');
-      }
-    } catch (error) {
-      console.error('Error sending email:', error);
-      toast({
-        title: "Error sending message",
-        description: "Please try again or contact me directly via email.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${profile.email}`;
     }
   };
 
-  const contactInfo = [
-    {
-      icon: Phone,
-      label: 'Phone',
-      value: '+91 9315550804',
-      href: 'tel:+919315550804',
-    },
-    {
-      icon: Mail,
-      label: 'Email',
-      value: 'sahilsundriyal2004@gmail.com',
-      href: 'mailto:sahilsundriyal2004@gmail.com',
-    },
-    {
-      icon: Github,
-      label: 'GitHub',
-      value: 'github.com/notiamsam',
-      href: 'https://github.com/notiamsam',
-    },
-    {
-      icon: Linkedin,
-      label: 'LinkedIn',
-      value: 'Connect with me',
-      href: 'https://www.linkedin.com/in/sahil-sundriyal-904b6b233/',
-    },
-  ];
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSending(true);
+    try {
+      // FormSubmit forwards the message to the inbox. The first submission sends a one-time
+      // activation email to that address; messages arrive after it is confirmed.
+      const res = await fetch(`https://formsubmit.co/ajax/${profile.email}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          ...form,
+          _subject: `Portfolio: message from ${form.name}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      toast({ title: 'Message sent', description: "Thanks for reaching out. I'll reply soon." });
+      setForm({ name: '', email: '', message: '' });
+    } catch {
+      toast({
+        title: 'Could not send',
+        description: `Please email me directly at ${profile.email}.`,
+        variant: 'destructive',
+      });
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
-    <section id="contact" className="py-20 lg:py-32 bg-background">
+    <section id="contact" className="py-24 lg:py-32">
       <div className="section-container">
-        <div 
-          ref={ref}
-          className={`space-y-12 transition-all duration-700 ${
-            inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-          }`}
-        >
-          <div className="text-center space-y-4">
-            <h2 className="text-3xl lg:text-5xl font-bold">
-              Get In Touch
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              I'm always open to new opportunities and collaborations. Feel free to reach out!
-            </p>
-          </div>
-          
-          <div className="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8">
-            {/* Contact Form */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Send a Message</CardTitle>
-                <CardDescription>
-                  Fill out the form below and I'll get back to you as soon as possible.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
-                    <Input
-                      id="name"
-                      placeholder="Your name"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your.email@example.com"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="message">Message</Label>
-                    <Textarea
-                      id="message"
-                      placeholder="Your message..."
-                      rows={5}
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
-                    {isSubmitting ? 'Sending...' : 'Send Message'}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>
-            
-            {/* Contact Info */}
-            <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Contact Information</CardTitle>
-                  <CardDescription>
-                    You can also reach me through these channels
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  {contactInfo.map((info, index) => {
-                    const Icon = info.icon;
-                    return (
-                      <a
-                        key={index}
-                        href={info.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-start gap-4 p-3 rounded-lg hover:bg-primary/10 hover:border-primary/50 border border-transparent transition-all"
-                      >
-                        <div className="p-2 rounded-lg bg-primary/10">
-                          <Icon className="w-5 h-5 text-primary" />
-                        </div>
-                        <div>
-                          <p className="font-medium text-sm text-muted-foreground">
-                            {info.label}
-                          </p>
-                          <p className="text-foreground">{info.value}</p>
-                        </div>
-                      </a>
-                    );
-                  })}
-                </CardContent>
-              </Card>
+        <SectionHeading
+          index="07"
+          label="contact"
+          title="Let's build something that ships."
+          description="Hiring for agentic AI, LLM systems or applied ML? I reply to every message."
+        />
+
+        <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.45 }}
+            className="space-y-4"
+          >
+            <div className="panel p-6">
+              <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Email</p>
+              <div className="mt-2 flex items-center justify-between gap-3">
+                <a href={`mailto:${profile.email}`} className="truncate font-heading text-lg font-medium hover:text-primary sm:text-xl">
+                  {profile.email}
+                </a>
+                <button
+                  onClick={copyEmail}
+                  aria-label="Copy email address"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                >
+                  {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
+                </button>
+              </div>
             </div>
-          </div>
+
+            {channels.map(({ icon: Icon, label, value, href }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="panel panel-hover group flex items-center gap-4 p-5"
+              >
+                <Icon className="h-5 w-5 text-primary" />
+                <div className="flex-1">
+                  <p className="text-sm font-medium">{label}</p>
+                  <p className="font-mono text-xs text-muted-foreground">{value}</p>
+                </div>
+                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            ))}
+
+            <p className="px-1 font-mono text-xs text-muted-foreground">Based in {profile.location}.</p>
+          </motion.div>
+
+          <motion.form
+            onSubmit={submit}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="panel space-y-4 p-6 sm:p-8"
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block space-y-2">
+                <span className="text-sm font-medium">Name</span>
+                <input required className={field} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Your name" />
+              </label>
+              <label className="block space-y-2">
+                <span className="text-sm font-medium">Email</span>
+                <input required type="email" className={field} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@company.com" />
+              </label>
+            </div>
+            <label className="block space-y-2">
+              <span className="text-sm font-medium">Message</span>
+              <textarea
+                required
+                rows={6}
+                className={field + ' resize-none'}
+                value={form.message}
+                onChange={(e) => setForm({ ...form, message: e.target.value })}
+                placeholder="What are you building?"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={sending}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            >
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {sending ? 'Sending…' : 'Send message'}
+            </button>
+            <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
+              <Mail className="h-3.5 w-3.5" />
+              Goes straight to my inbox.
+            </p>
+          </motion.form>
         </div>
       </div>
     </section>

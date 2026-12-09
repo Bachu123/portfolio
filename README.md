@@ -1,88 +1,35 @@
-# Sahil Sundriyal - Portfolio Website
+# Mubashir Buhari | AI Engineer
 
-A modern, responsive portfolio website showcasing my work as an aspiring Gen-AI Engineer and AI Analyst.
+Personal portfolio. I build production agentic AI systems: multi-agent orchestration, tool use, RAG and agent memory, and human-in-the-loop learning loops.
 
-## 🚀 Features
+## What's on the site
 
-- **Modern Design**: Purple-themed glass morphism UI with smooth animations
-- **3D Elements**: Interactive 3D scenes using Three.js and React Three Fiber
-- **Responsive**: Fully responsive design that works on all devices
-- **Dark Theme**: Beautiful dark theme with purple gradients
-- **Sections**: About, Projects, Experience, Skills, Education, and Contact
+- **Hero** with a live orchestration graph shaped like Genie (1 coordinator, 11 specialist agents, 94 tools)
+- **Impact** metrics, **experience** timeline, filterable **projects**
+- An interactive **terminal** (`help`, `whoami`, `impact`, `projects`, `skills`, `contact`, `resume`, ...)
+- Skills, research (HAV-DF, arXiv:2411.15457), education and a contact form
 
-## 🛠️ Technologies Used
+## Stack
 
-- **Frontend Framework**: React 18 with TypeScript
-- **Build Tool**: Vite
-- **Styling**: Tailwind CSS with custom purple theme
-- **UI Components**: shadcn/ui
-- **3D Graphics**: Three.js, React Three Fiber, @react-three/drei
-- **Icons**: Lucide React, React Icons
-- **Routing**: React Router DOM
+React 18, TypeScript, Vite, Tailwind CSS, framer-motion, shadcn/ui.
 
-## 📦 Installation
+## Run locally
 
-1. Clone the repository:
-```bash
-git clone <YOUR_REPO_URL>
-cd sahils-web-canvas-main
-```
-
-2. Install dependencies:
 ```bash
 npm install
+npm run dev      # http://localhost:8080
+npm run build    # production build in dist/
 ```
 
-3. Start the development server:
-```bash
-npm run dev
-```
+## Editing content
 
-The application will be available at `http://localhost:8080`
+All text, links and numbers live in [`src/data/profile.ts`](src/data/profile.ts). Components only render that data.
+The resume served by the site is `public/Mubashir_Buhari_Resume.pdf`.
 
-## 🏗️ Build for Production
+The contact form posts through [FormSubmit](https://formsubmit.co). The first message triggers a one-time activation email to the inbox; confirm it and later messages arrive normally.
 
-```bash
-npm run build
-```
+## Contact
 
-The production build will be in the `dist` folder.
-
-## 📁 Project Structure
-
-```
-├── public/          # Static assets (favicon, images)
-├── src/
-│   ├── components/  # React components
-│   │   ├── Hero.tsx
-│   │   ├── About.tsx
-│   │   ├── Projects.tsx
-│   │   ├── Experience.tsx
-│   │   ├── SkillsNew.tsx
-│   │   ├── Education.tsx
-│   │   ├── Contact.tsx
-│   │   └── ui/       # shadcn/ui components
-│   ├── hooks/       # Custom React hooks
-│   ├── lib/         # Utility functions
-│   └── pages/       # Page components
-└── index.html       # HTML entry point
-```
-
-## 🎨 Customization
-
-- **Colors**: Edit `src/index.css` to change the color scheme
-- **Content**: Update component files in `src/components/`
-- **3D Models**: Place `.glb` files in `public/` and reference them in components
-
-## 📝 License
-
-This project is open source and available for personal use.
-
-## 👤 Author
-
-**Mubashir Buhari **
 - Email: mubashirbachu1@gmail.com
-
----
-
-Built with ❤️ using React, TypeScript, and Three.js
+- LinkedIn: [mubashir-buhari-8ba363224](https://www.linkedin.com/in/mubashir-buhari-8ba363224)
+- GitHub: [Bachu123](https://github.com/Bachu123)

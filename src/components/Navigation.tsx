@@ -1,139 +1,142 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, Home, User, Briefcase, GraduationCap, Mail } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useEffect, useState } from 'react';
+import { Menu, X, FileText } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { profile } from '@/data/profile';
 
 const navItems = [
-  { label: 'Home', href: '#home', icon: Home },
-  { label: 'About', href: '#about', icon: User },
-  { label: 'Skills', href: '#skills', icon: Briefcase },
-  { label: 'Projects', href: '#projects', icon: Briefcase },
+  { label: 'About', id: 'about' },
+  { label: 'Experience', id: 'experience' },
+  { label: 'Projects', id: 'projects' },
+  { label: 'Terminal', id: 'terminal' },
+  { label: 'Skills', id: 'skills' },
+  { label: 'Contact', id: 'contact' },
 ];
 
 export default function Navigation() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState('');
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    element?.scrollIntoView({ behavior: 'smooth' });
-    setIsMobileMenuOpen(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    navItems.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  const go = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    setOpen(false);
   };
 
   return (
     <>
-      <motion.nav
-        initial={{ y: -100, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.8, ease: "easeOut" }}
+      <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 flex justify-center pt-6 transition-all duration-300 px-4",
-          isScrolled ? "pt-4" : "pt-6"
+          'fixed inset-x-0 top-0 z-50 transition-all duration-300',
+          scrolled ? 'border-b border-border bg-background/75 backdrop-blur-xl' : 'border-b border-transparent'
         )}
       >
-        <div
-          className={cn(
-            "flex items-center justify-between px-6 py-3 rounded-full transition-all duration-300",
-            isScrolled
-              ? "bg-background/80 backdrop-blur-md border border-white/10 shadow-lg shadow-purple-500/10 w-full max-w-4xl"
-              : "bg-transparent w-full max-w-6xl"
-          )}
-        >
-          {/* Logo */}
+        <nav className="section-container flex h-16 items-center justify-between">
           <a
-            href="#"
-            className="relative group flex items-center gap-2"
+            href="#top"
             onClick={(e) => {
               e.preventDefault();
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            className="group flex items-center gap-2.5 font-mono text-sm"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-purple-600 flex items-center justify-center text-white font-bold text-xl shadow-lg shadow-purple-500/20 group-hover:shadow-purple-500/40 transition-all duration-300">
-              S
-            </div>
-            <span className={cn("font-bold text-lg tracking-tight hidden sm:block transition-opacity duration-300", isScrolled ? "opacity-100" : "opacity-0")}>
-              Sahil.dev
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-primary/40 bg-primary/10 text-xs font-bold text-primary transition-colors group-hover:bg-primary/20">
+              MB
+            </span>
+            <span className="hidden text-foreground sm:inline">
+              mubashir<span className="text-primary">.ai</span>
             </span>
           </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-1">
+          <div className="hidden items-center gap-1 md:flex">
             {navItems.map((item) => (
-              <Button
-                key={item.label}
-                variant="ghost"
-                onClick={() => scrollToSection(item.href)}
-                className="text-sm font-medium hover:text-primary hover:bg-white/5 rounded-full px-5 transition-all duration-300"
+              <button
+                key={item.id}
+                onClick={() => go(item.id)}
+                className={cn(
+                  'relative rounded-md px-3 py-2 text-sm transition-colors',
+                  active === item.id ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                )}
               >
                 {item.label}
-              </Button>
+                {active === item.id && (
+                  <motion.span layoutId="nav-dot" className="absolute inset-x-3 -bottom-px h-px bg-primary" />
+                )}
+              </button>
             ))}
-            <div className="w-px h-6 bg-white/10 mx-2" />
-            <Button
-              className="rounded-full bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all duration-300"
-              onClick={() => scrollToSection('#contact')}
+            <a
+              href={profile.resume}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-3 inline-flex items-center gap-2 rounded-lg border border-primary/40 bg-primary/10 px-3.5 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20"
             >
-              <Mail className="w-4 h-4 mr-2" />
-              <span className="text-sm font-medium">Hire Me</span>
-            </Button>
+              <FileText className="h-4 w-4" />
+              Resume
+            </a>
           </div>
 
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="hover:text-primary hover:bg-white/5 rounded-full"
-            >
-              {isMobileMenuOpen ? (
-                <X className="w-5 h-5" />
-              ) : (
-                <Menu className="w-5 h-5" />
-              )}
-            </Button>
-          </div>
-        </div>
-      </motion.nav>
-
-      {/* Mobile Menu Overlay */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-x-4 top-24 z-40 md:hidden"
+          <button
+            className="rounded-md p-2 text-muted-foreground hover:text-foreground md:hidden"
+            onClick={() => setOpen((o) => !o)}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
           >
-            <div className="bg-card/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl p-4 space-y-2">
-              {navItems.map((item) => (
-                <Button
-                  key={item.label}
-                  variant="ghost"
-                  onClick={() => scrollToSection(item.href)}
-                  className="w-full justify-start text-lg h-12 rounded-xl hover:bg-white/5"
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </nav>
+      </header>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="fixed inset-x-4 top-20 z-40 md:hidden"
+          >
+            <div className="panel space-y-1 bg-card/95 p-3 shadow-2xl">
+              {navItems.map((item, i) => (
+                <button
+                  key={item.id}
+                  onClick={() => go(item.id)}
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left hover:bg-secondary"
                 >
-                  <item.icon className="w-5 h-5 mr-3 text-primary" />
+                  <span className="font-mono text-xs text-primary">{String(i + 1).padStart(2, '0')}</span>
                   {item.label}
-                </Button>
+                </button>
               ))}
-              <div className="h-px bg-white/10 my-2" />
-              <Button
-                className="w-full rounded-xl bg-primary hover:bg-primary/90 text-white h-12"
-                onClick={() => scrollToSection('#contact')}
+              <a
+                href={profile.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 flex items-center justify-center gap-2 rounded-lg bg-primary px-3 py-3 font-medium text-primary-foreground"
               >
-                <Mail className="w-5 h-5 mr-2" />
-                Hire Me
-              </Button>
+                <FileText className="h-4 w-4" />
+                Resume
+              </a>
             </div>
           </motion.div>
         )}

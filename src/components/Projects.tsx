@@ -1,186 +1,135 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Github, ExternalLink, Sparkles } from 'lucide-react';
-import { useInView } from 'react-intersection-observer';
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, Github, Lock } from 'lucide-react';
+import SectionHeading from '@/components/SectionHeading';
+import { cn } from '@/lib/utils';
+import { projects, profile, type Project, type ProjectCategory } from '@/data/profile';
 
-const projects = [
-  {
-    title: '3D FPS Game using PyGame',
-    description: 'Doom-inspired first-person shooter built from scratch',
-    tech: ['Python', 'PyGame', 'Ray Casting', '3D Graphics'],
-    highlights: [
-      'Implemented ray-casting engine for 3D rendering without external 3D libraries',
-      'Developed player movement, collision detection, and shooting mechanics',
-      'Created multiple levels with increasing difficulty and enemy AI',
-    ],
-    github: 'https://github.com/notiamsam/fpsgame',
-    featured: true,
-  },
-  {
-    title: 'Netflix Content Data Analysis',
-    description: 'Comprehensive exploratory data analysis of Netflix content library',
-    tech: ['Python', 'Pandas', 'Matplotlib', 'NumPy'],
-    highlights: [
-      'Analyzed 8,000+ titles to identify content trends and patterns',
-      'Created visualizations for release trends, genre distribution, and ratings',
-      'Generated insights on content strategy and regional preferences',
-    ],
-    github: 'https://github.com/notiamsam/netflix_data_analysis',
-  },
-  {
-    title: 'Stock Price Predictor',
-    description: 'Machine learning model for stock price prediction using LSTM',
-    tech: ['Python', 'TensorFlow', 'Keras', 'pandas'],
-    highlights: [
-      'Built LSTM neural network for time-series forecasting',
-      'Achieved 85% accuracy in trend prediction',
-      'Created interactive dashboard for visualization',
-    ],
-    github: 'https://github.com/notiamsam/stock-price-predictor-lstm',
-  },
-  {
-    title: 'Fake News Generator',
-    description: 'Flask web application generating satirical news headlines',
-    tech: ['Python', 'Flask', 'HTML/CSS', 'JavaScript'],
-    highlights: [
-      'Built dynamic template system for headline generation',
-      'Implemented responsive frontend with modern UI/UX',
-      'Deployed with RESTful API architecture',
-    ],
-    github: 'https://github.com/notiamsam/Fake_News_Generator',
-  },
-  {
-    title: 'Cricket Application',
-    description: 'AI-powered interactive cricket application with live scores, statistics, and intelligent match predictions',
-    tech: ['React', 'TypeScript', 'OpenAI API', 'TensorFlow', 'Keras', 'Vite'],
-    highlights: [
-      'AI-powered match predictions using TensorFlow and Keras models',
-      'Intelligent insights and analysis powered by OpenAI API',
-      'Real-time cricket match scores and updates',
-      'Comprehensive player and team statistics with ML-driven analytics',
-      'Responsive design with modern UI/UX',
-    ],
-    github: 'https://github.com/notiamsam/cricket-app',
-    live: 'https://cricket-sahil-sundariyal.vercel.app/',
-    featured: true,
-  },
-];
+const filters: ('All' | ProjectCategory)[] = ['All', 'Agentic AI', 'ML & Research', 'Full-stack'];
+
+function ProjectCard({ p }: { p: Project }) {
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.3 }}
+      className={cn(
+        'panel panel-hover group relative flex flex-col overflow-hidden p-6',
+        p.featured && 'bg-gradient-to-b from-primary/[0.06] to-transparent'
+      )}
+    >
+      <div className="flex items-start justify-between gap-3">
+        <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{p.kicker}</p>
+        {p.badge && (
+          <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">
+            {p.badge}
+          </span>
+        )}
+      </div>
+
+      <h3 className="mt-3 font-heading text-xl font-semibold">{p.title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{p.description}</p>
+
+      <ul className="mt-4 space-y-1.5">
+        {p.points.map((pt) => (
+          <li key={pt} className="flex gap-2 text-sm text-foreground/85">
+            <span className="font-mono text-primary">&rsaquo;</span>
+            {pt}
+          </li>
+        ))}
+      </ul>
+
+      <div className="mt-5 flex flex-wrap gap-1.5">
+        {p.stack.map((s) => (
+          <span key={s} className="chip">
+            {s}
+          </span>
+        ))}
+      </div>
+
+      <div className="mt-auto flex items-center gap-4 pt-6 text-sm">
+        {p.links?.length ? (
+          p.links.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-primary"
+            >
+              {l.label === 'Code' && <Github className="h-4 w-4" />}
+              {l.label}
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </a>
+          ))
+        ) : p.kicker.includes('Centific') && (
+          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Lock className="h-3.5 w-3.5" />
+            Proprietary, details on request
+          </span>
+        )}
+      </div>
+    </motion.article>
+  );
+}
 
 export default function Projects() {
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
+  const [filter, setFilter] = useState<(typeof filters)[number]>('All');
+  const shown = filter === 'All' ? projects : projects.filter((p) => p.categories.includes(filter));
 
   return (
-    <section id="projects" className="py-20 lg:py-32 relative overflow-hidden">
-      {/* Background gradient effects */}
-      <div className="absolute inset-0 gradient-bg opacity-30" />
+    <section id="projects" className="py-24 lg:py-32">
+      <div className="section-container">
+        <SectionHeading
+          index="03"
+          label="projects"
+          title="Systems I've built."
+          description="Production agentic systems from work, plus research and side projects. Work systems are proprietary, so they are described rather than linked."
+        />
 
-      <div className="section-container relative z-10">
-        <div
-          ref={ref}
-          className={`space-y-12 transition-all duration-700 ${inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
-            }`}
-        >
-          <div className="text-center space-y-4">
-            <h2 className="text-3xl lg:text-5xl font-bold">
-              Featured <span className="text-gradient">Projects</span>
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Academic and personal projects showcasing my skills in AI/ML, web development, and data analysis
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((project, index) => (
-              <Card
-                key={index}
-                className={`glass-effect border-border/50 hover:border-primary/50 transition-all duration-300 group h-full ${project.featured ? 'purple-glow' : ''
-                  }`}
-              >
-                <CardHeader>
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between">
-                      <CardTitle className="text-xl group-hover:text-primary transition-colors">
-                        {project.title}
-                      </CardTitle>
-                      {project.featured && (
-                        <Sparkles className="w-5 h-5 text-primary animate-pulse" />
-                      )}
-                    </div>
-                    <CardDescription className="text-sm">
-                      {project.description}
-                    </CardDescription>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <ul className="space-y-2 text-sm text-muted-foreground">
-                    {project.highlights.map((highlight, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="text-primary mt-0.5">•</span>
-                        <span>{highlight}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="flex flex-wrap gap-2">
-                    {project.tech.map((tech, i) => (
-                      <Badge
-                        key={i}
-                        variant="secondary"
-                        className="glass-effect text-xs border-primary/20 text-primary"
-                      >
-                        {tech}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  <div className="flex gap-3 pt-2">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="glass-effect hover:text-primary"
-                      asChild
-                    >
-                      <a href={project.github} target="_blank" rel="noopener noreferrer">
-                        <Github className="w-4 h-4 mr-2" />
-                        Code
-                      </a>
-                    </Button>
-                    {project.live && (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="glass-effect hover:text-primary"
-                        asChild
-                      >
-                        <a href={project.live} target="_blank" rel="noopener noreferrer">
-                          <ExternalLink className="w-4 h-4 mr-2" />
-                          Live Demo
-                        </a>
-                      </Button>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          <div className="text-center pt-8">
-            <Button
-              size="lg"
-              variant="ghost"
-              className="glass-effect hover:text-primary"
-              asChild
+        <div className="mb-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter projects">
+          {filters.map((f) => (
+            <button
+              key={f}
+              role="tab"
+              aria-selected={filter === f}
+              onClick={() => setFilter(f)}
+              className={cn(
+                'rounded-lg border px-3.5 py-1.5 font-mono text-xs transition-colors',
+                filter === f
+                  ? 'border-primary/50 bg-primary/10 text-primary'
+                  : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground'
+              )}
             >
-              <a href="https://github.com/notiamsam" target="_blank" rel="noopener noreferrer">
-                <Github className="w-5 h-5 mr-2" />
-                View More on GitHub
-              </a>
-            </Button>
-          </div>
+              {f}
+              <span className="ml-1.5 opacity-60">
+                {f === 'All' ? projects.length : projects.filter((p) => p.categories.includes(f)).length}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <motion.div layout className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {shown.map((p) => (
+              <ProjectCard key={p.title} p={p} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+
+        <div className="mt-10 text-center">
+          <a
+            href={profile.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-primary"
+          >
+            <Github className="h-4 w-4" />
+            more on github.com/{profile.githubHandle}
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </a>
         </div>
       </div>
     </section>
