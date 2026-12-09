@@ -80,10 +80,8 @@ This project is open source and available for personal use.
 
 ## 👤 Author
 
-**Sahil Sundriyal**
-- Email: sahilsundriyal2004@gmail.com
-- LinkedIn: [Sahil Sundriyal](https://www.linkedin.com/in/sahil-sundriyal-904b6b233/)
-- GitHub: [@notiamsam](https://github.com/notiamsam)
+**Mubashir Buhari **
+- Email: mubashirbachu1@gmail.com
 
 ---
 
