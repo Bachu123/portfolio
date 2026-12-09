@@ -11,7 +11,7 @@ const channels = [
 ];
 
 const field =
-  'w-full rounded-lg border border-border bg-background/60 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-primary/60 focus:ring-2 focus:ring-primary/20';
+  'w-full rounded-lg border border-border bg-secondary/50 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-accent/60 focus:ring-2 focus:ring-accent/15';
 
 export default function Contact() {
   const { toast } = useToast();
@@ -66,7 +66,7 @@ export default function Contact() {
           index="07"
           label="contact"
           title="Let's build something that ships."
-          description="Hiring for agentic AI, LLM systems or applied ML? I reply to every message."
+          description="Open to AI Engineer, ML Engineer, Data Scientist, Forward Deployed Engineer (FDE) and applied AI / LLM roles, remote or on-site. I reply to every message."
         />
 
         <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
@@ -80,13 +80,13 @@ export default function Contact() {
             <div className="panel p-6">
               <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">Email</p>
               <div className="mt-2 flex items-center justify-between gap-3">
-                <a href={`mailto:${profile.email}`} className="truncate font-heading text-lg font-medium hover:text-primary sm:text-xl">
+                <a href={`mailto:${profile.email}`} className="truncate font-heading text-lg font-medium tracking-tight hover:text-accent sm:text-xl">
                   {profile.email}
                 </a>
                 <button
                   onClick={copyEmail}
                   aria-label="Copy email address"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
                 >
                   {copied ? <Check className="h-4 w-4 text-primary" /> : <Copy className="h-4 w-4" />}
                 </button>
@@ -101,7 +101,7 @@ export default function Contact() {
                 rel="noopener noreferrer"
                 className="panel panel-hover group flex items-center gap-4 p-5"
               >
-                <Icon className="h-5 w-5 text-primary" />
+                <Icon className="h-5 w-5 text-foreground" />
                 <div className="flex-1">
                   <p className="text-sm font-medium">{label}</p>
                   <p className="font-mono text-xs text-muted-foreground">{value}</p>
@@ -145,7 +145,7 @@ export default function Contact() {
             <button
               type="submit"
               disabled={sending}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
               {sending ? 'Sending…' : 'Send message'}

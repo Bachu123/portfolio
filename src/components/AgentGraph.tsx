@@ -48,7 +48,7 @@ export default function AgentGraph() {
   const active = hops[0];
 
   return (
-    <div ref={ref} className="panel relative overflow-hidden shadow-2xl shadow-primary/5">
+    <div ref={ref} className="panel relative overflow-hidden shadow-[0_20px_60px_-20px_rgba(0,0,0,0.12)]">
       {/* window chrome */}
       <div className="flex items-center justify-between border-b border-border px-4 py-3">
         <div className="flex gap-1.5">
@@ -57,8 +57,8 @@ export default function AgentGraph() {
           <span className="h-2.5 w-2.5 rounded-full bg-muted" />
         </div>
         <span className="font-mono text-[11px] text-muted-foreground">orchestration.graph</span>
-        <span className="flex items-center gap-1.5 font-mono text-[11px] text-primary">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-primary" />
+        <span className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
           {reduce ? 'static' : 'live'}
         </span>
       </div>
@@ -66,8 +66,8 @@ export default function AgentGraph() {
       <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="mx-auto block w-full max-w-[460px]" role="img" aria-label="Diagram of one coordinator agent connected to 11 specialist agents and 94 tools">
         <defs>
           <radialGradient id="core" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="hsl(var(--primary))" stopOpacity="0" />
+            <stop offset="0%" stopColor="hsl(var(--accent))" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="hsl(var(--accent))" stopOpacity="0" />
           </radialGradient>
         </defs>
 
@@ -120,7 +120,7 @@ export default function AgentGraph() {
           <motion.circle
             key={active.id}
             r={4}
-            fill="hsl(var(--primary))"
+            fill="hsl(var(--accent))"
             initial={{ cx: C, cy: C, opacity: 0 }}
             animate={{
               cx: [C, agents[active.agent].x, tools[active.tool].x, agents[active.agent].x, C],
@@ -153,7 +153,7 @@ export default function AgentGraph() {
       </svg>
 
       {/* trace */}
-      <div className="border-t border-border bg-background/40 px-4 py-3 font-mono text-[11px] leading-6" aria-hidden="true">
+      <div className="border-t border-border bg-secondary/50 px-4 py-3 font-mono text-[11px] leading-6" aria-hidden="true">
         <div className="mb-1 flex justify-between text-muted-foreground/70">
           <span>trace (simulated)</span>
           <span>1 coordinator &middot; 11 agents &middot; 94 tools</span>

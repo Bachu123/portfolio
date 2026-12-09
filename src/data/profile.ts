@@ -16,6 +16,7 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/mubashir-buhari-8ba363224',
   resume: '/Mubashir_Buhari_Resume.pdf',
   arxiv: 'https://arxiv.org/abs/2411.15457',
+  openTo: ['AI Engineer', 'ML Engineer', 'Data Scientist', 'Forward Deployed Engineer (FDE)', 'Applied AI / LLM Engineer'],
 };
 
 export const metrics = [

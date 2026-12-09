@@ -31,14 +31,14 @@ export default function Metrics() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.3 });
 
   return (
-    <section aria-label="Impact" className="border-y border-border bg-card/30">
+    <section aria-label="Impact" className="border-y border-border bg-card/60 backdrop-blur-sm">
       <div ref={ref} className="section-container grid grid-cols-2 divide-border lg:grid-cols-4 lg:divide-x">
         {metrics.map((m) => (
           <div key={m.label} className="px-2 py-8 lg:px-8">
-            <div className="font-heading text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-              <span className="text-primary">{m.prefix}</span>
+            <div className="font-heading text-4xl font-semibold tracking-[-0.04em] text-foreground sm:text-5xl">
+              <span className="text-muted-foreground/60">{m.prefix}</span>
               <CountUp to={m.value} run={inView} />
-              <span className="text-primary">{m.suffix}</span>
+              <span className="text-muted-foreground/60">{m.suffix}</span>
             </div>
             <div className="mt-2 text-sm font-medium text-foreground/90">{m.label}</div>
             <div className="mt-1 text-xs text-muted-foreground">{m.detail}</div>

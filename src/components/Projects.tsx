@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { forwardRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Github, Lock } from 'lucide-react';
 import SectionHeading from '@/components/SectionHeading';
@@ -7,9 +7,10 @@ import { projects, profile, type Project, type ProjectCategory } from '@/data/pr
 
 const filters: ('All' | ProjectCategory)[] = ['All', 'Agentic AI', 'ML & Research', 'Full-stack'];
 
-function ProjectCard({ p }: { p: Project }) {
+const ProjectCard = forwardRef<HTMLElement, { p: Project }>(function ProjectCard({ p }, ref) {
   return (
     <motion.article
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
@@ -17,13 +18,13 @@ function ProjectCard({ p }: { p: Project }) {
       transition={{ duration: 0.3 }}
       className={cn(
         'panel panel-hover group relative flex flex-col overflow-hidden p-6',
-        p.featured && 'bg-gradient-to-b from-primary/[0.06] to-transparent'
+        p.featured && 'bg-gradient-to-b from-accent/[0.05] to-card'
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">{p.kicker}</p>
         {p.badge && (
-          <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary">
+          <span className="shrink-0 rounded-full border border-accent/25 bg-accent/10 px-2 py-0.5 font-mono text-[10px] text-accent">
             {p.badge}
           </span>
         )}
@@ -35,7 +36,7 @@ function ProjectCard({ p }: { p: Project }) {
       <ul className="mt-4 space-y-1.5">
         {p.points.map((pt) => (
           <li key={pt} className="flex gap-2 text-sm text-foreground/85">
-            <span className="font-mono text-primary">&rsaquo;</span>
+            <span className="font-mono text-muted-foreground/60">&mdash;</span>
             {pt}
           </li>
         ))}
@@ -57,7 +58,7 @@ function ProjectCard({ p }: { p: Project }) {
               href={l.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-primary"
+              className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-accent"
             >
               {l.label === 'Code' && <Github className="h-4 w-4" />}
               {l.label}
@@ -73,7 +74,7 @@ function ProjectCard({ p }: { p: Project }) {
       </div>
     </motion.article>
   );
-}
+});
 
 export default function Projects() {
   const [filter, setFilter] = useState<(typeof filters)[number]>('All');
@@ -97,10 +98,10 @@ export default function Projects() {
               aria-selected={filter === f}
               onClick={() => setFilter(f)}
               className={cn(
-                'rounded-lg border px-3.5 py-1.5 font-mono text-xs transition-colors',
+                'rounded-full border px-4 py-1.5 font-mono text-xs transition-colors',
                 filter === f
-                  ? 'border-primary/50 bg-primary/10 text-primary'
-                  : 'border-border text-muted-foreground hover:border-primary/30 hover:text-foreground'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border bg-card text-muted-foreground hover:border-foreground/30 hover:text-foreground'
               )}
             >
               {f}
@@ -124,7 +125,7 @@ export default function Projects() {
             href={profile.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-primary"
+            className="inline-flex items-center gap-2 font-mono text-sm text-muted-foreground transition-colors hover:text-foreground"
           >
             <Github className="h-4 w-4" />
             more on github.com/{profile.githubHandle}

@@ -1,16 +1,18 @@
 import { motion, type Variants } from 'framer-motion';
-import { ArrowRight, Download, Github, Linkedin, Mail, MapPin } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
 import AgentGraph from '@/components/AgentGraph';
 import { profile } from '@/data/profile';
 
+const ease = [0.22, 1, 0.36, 1] as const;
+
 const container: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+  visible: { transition: { staggerChildren: 0.09, delayChildren: 0.15 } },
 };
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 14 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: 'easeOut' } },
+  hidden: { opacity: 0, y: 18, filter: 'blur(6px)' },
+  visible: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease } },
 };
 
 const socials = [
@@ -21,53 +23,58 @@ const socials = [
 
 export default function Hero() {
   return (
-    <section id="top" className="relative overflow-hidden pt-28 pb-20 lg:pt-36 lg:pb-28">
-      {/* backdrop */}
-      <div className="pointer-events-none absolute inset-0 bg-grid noise-fade opacity-60" />
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-[520px] w-[820px] -translate-x-1/2 rounded-full bg-primary/10 blur-[120px]" />
-
-      <div className="section-container relative grid items-center gap-14 lg:grid-cols-[1.1fr_1fr]">
+    <section id="top" className="relative pb-20 pt-32 lg:pb-28 lg:pt-40">
+      <div className="section-container relative grid items-center gap-16 lg:grid-cols-[1.15fr_1fr]">
         <motion.div variants={container} initial="hidden" animate="visible">
-          <motion.div variants={item} className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 font-mono text-xs text-primary">
+          <motion.div variants={item} className="mb-8 inline-flex items-center gap-2.5 rounded-full border border-border bg-card/80 py-1 pl-2 pr-3.5 shadow-sm backdrop-blur">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-            Open to AI engineering roles
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">Open to work</span>
           </motion.div>
 
-          <motion.h1 variants={item} className="font-heading text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-            {profile.firstName} <span className="text-gradient">{profile.lastName}</span>
+          <motion.div variants={item} className="-mt-4 mb-8 flex flex-wrap gap-1.5">
+            {profile.openTo.map((r) => (
+              <span key={r} className="rounded-full border border-border bg-card/70 px-3 py-1 text-xs text-foreground/80 backdrop-blur">
+                {r}
+              </span>
+            ))}
+          </motion.div>
+
+          <motion.p variants={item} className="mono-label mb-4">
+            {profile.role} &mdash; {profile.location}
+          </motion.p>
+
+          <motion.h1 variants={item} className="font-heading text-[3.25rem] font-semibold leading-[0.98] tracking-[-0.045em] sm:text-7xl lg:text-[5.5rem]">
+            {profile.firstName}
+            <br />
+            <span className="text-muted-foreground/60">{profile.lastName}</span>
           </motion.h1>
 
-          <motion.p variants={item} className="mt-5 font-heading text-2xl text-foreground/90 sm:text-3xl">
-            {profile.role}. {profile.tagline.replace('I build ', 'Building ')}
+          <motion.p variants={item} className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
+            I build <span className="text-foreground">production agentic AI systems</span>: multi-agent orchestration, tool use, RAG and agent memory, and human-in-the-loop learning loops. My agentic reporting work replaced manual reports and saved{' '}
+            <span className="text-foreground">~$500K</span>.
           </motion.p>
 
-          <motion.p variants={item} className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Multi-agent orchestration, tool use, RAG and agent memory, and human-in-the-loop learning loops, shipped to production. My agentic reporting work replaced manual report writing and saved <span className="text-foreground">~$500K</span>.
-          </motion.p>
-
-          <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-3">
+          <motion.div variants={item} className="mt-10 flex flex-wrap items-center gap-3">
             <button
               onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
-              className="group inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"
+              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-lg shadow-black/10 transition-transform hover:-translate-y-0.5"
             >
-              See my work
+              View work
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
             </button>
             <a
               href={profile.resume}
-              download="Mubashir_Buhari_Resume.pdf"
-              className="inline-flex items-center gap-2 rounded-lg border border-border bg-secondary/50 px-5 py-3 text-sm font-medium transition-colors hover:border-primary/40"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 text-sm font-medium transition-colors hover:border-foreground/30"
             >
-              <Download className="h-4 w-4" />
-              Download resume
+              Resume
+              <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </a>
-          </motion.div>
-
-          <motion.div variants={item} className="mt-8 flex flex-wrap items-center gap-5 text-sm text-muted-foreground">
-            <div className="flex gap-2">
+            <div className="ml-1 flex gap-1">
               {socials.map(({ icon: Icon, href, label }) => (
                 <a
                   key={label}
@@ -75,20 +82,16 @@ export default function Hero() {
                   target={href.startsWith('http') ? '_blank' : undefined}
                   rel="noopener noreferrer"
                   aria-label={label}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-border transition-colors hover:border-primary/40 hover:text-primary"
+                  className="flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-[18px] w-[18px]" />
                 </a>
               ))}
             </div>
-            <span className="inline-flex items-center gap-1.5 font-mono text-xs">
-              <MapPin className="h-3.5 w-3.5" />
-              {profile.location}
-            </span>
           </motion.div>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.3 }}>
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, delay: 0.4, ease }}>
           <AgentGraph />
         </motion.div>
       </div>

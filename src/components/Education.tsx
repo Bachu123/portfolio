@@ -42,7 +42,7 @@ export default function Education() {
                 transition={{ duration: 0.45, delay: 0.08 * (i + 1) }}
                 className="panel panel-hover flex gap-4 p-6"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
                   <GraduationCap className="h-5 w-5" />
                 </div>
                 <div>

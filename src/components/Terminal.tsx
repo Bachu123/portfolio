@@ -34,6 +34,9 @@ const commands: Record<string, { desc: string; run: () => ReactNode }> = {
           {profile.name} &middot; {profile.role} &middot; {profile.location}
         </div>
         <div className="mt-1 text-muted-foreground">{profile.summary}</div>
+        <div className="mt-1">
+          <span className="text-emerald-400">open to:</span> <span className="text-muted-foreground">{profile.openTo.join(', ')}</span>
+        </div>
       </div>
     ),
   },
@@ -226,7 +229,7 @@ export default function Terminal() {
           description="Everything on this page, one command away. Supports history (up/down), tab completion and ctrl+L."
         />
 
-        <div className="panel overflow-hidden shadow-2xl shadow-primary/5">
+        <div className="dark overflow-hidden rounded-2xl border border-black/80 text-foreground shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)]" style={{ backgroundColor: '#131316' }}>
           <div className="flex items-center gap-2 border-b border-border px-4 py-3">
             <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]/80" />
             <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]/80" />
@@ -237,20 +240,20 @@ export default function Terminal() {
           <div
             ref={bodyRef}
             onClick={() => inputRef.current?.focus({ preventScroll: true })}
-            className="h-[360px] cursor-text overflow-y-auto bg-background/60 p-4 font-mono text-[13px] leading-6 sm:p-5"
+            className="h-[360px] cursor-text overflow-y-auto bg-[#0c0c0e] p-4 font-mono text-[13px] leading-6 sm:p-5"
           >
             {history.map((h, i) => (
               <div key={i} className="mb-2">
                 {h.cmd !== '' && (
                   <div>
-                    <span className="text-primary">{PROMPT}</span> <span className="text-foreground">{h.cmd}</span>
+                    <span className="text-emerald-400">{PROMPT}</span> <span className="text-foreground">{h.cmd}</span>
                   </div>
                 )}
                 {h.out && <div className="break-words">{h.out}</div>}
               </div>
             ))}
             <label className="flex items-center gap-2">
-              <span className="shrink-0 text-primary">{PROMPT}</span>
+              <span className="shrink-0 text-emerald-400">{PROMPT}</span>
               <span className="sr-only">Terminal command</span>
               <input
                 ref={inputRef}
@@ -260,7 +263,7 @@ export default function Terminal() {
                 spellCheck={false}
                 autoCapitalize="off"
                 autoComplete="off"
-                className="w-full min-w-0 bg-transparent text-foreground caret-primary outline-none"
+                className="w-full min-w-0 bg-transparent text-foreground caret-emerald-400 outline-none"
               />
             </label>
           </div>
@@ -270,7 +273,7 @@ export default function Terminal() {
               <button
                 key={s}
                 onClick={() => execute(s)}
-                className="rounded-md border border-border px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-primary/40 hover:text-primary"
+                className="rounded-md border border-border px-2.5 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
               >
                 {s}
               </button>

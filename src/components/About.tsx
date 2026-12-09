@@ -17,7 +17,7 @@ export default function About() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.5 }}
-            className="space-y-5 text-lg leading-relaxed text-muted-foreground"
+            className="space-y-5 text-[17px] leading-[1.8] text-muted-foreground"
           >
             {about.paragraphs.map((p) => (
               <p key={p.slice(0, 24)}>{p}</p>
@@ -36,7 +36,7 @@ export default function About() {
                   transition={{ duration: 0.45, delay: i * 0.08 }}
                   className="panel panel-hover flex gap-4 p-5"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-secondary text-foreground">
                     <Icon className="h-5 w-5" />
                   </div>
                   <div>
