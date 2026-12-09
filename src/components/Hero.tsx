@@ -93,7 +93,7 @@ export default function Hero() {
       <div className="section-container relative flex w-full flex-1 flex-col pt-28 sm:pt-[22vh]">
         {/* tagline */}
         <motion.div variants={rise} initial="hidden" animate="visible" custom={0.35} className="max-w-[19rem] sm:max-w-xs">
-          <p className="text-[13px] font-medium uppercase leading-[1.45] tracking-wide [text-indent:1.75rem]">
+          <p className="text-[13px] font-medium uppercase leading-[1.45] tracking-wide">
             I build production agentic AI systems that are reliable, measurable and shipped.
           </p>
           <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/70">Open to</p>
@@ -112,7 +112,8 @@ export default function Hero() {
           initial={{ opacity: 0, x: 30, rotate: 0 }}
           animate={{ opacity: 1, x: 0, rotate: 2, transition: { duration: 1, delay: 0.7, ease } }}
           whileHover={{ rotate: 0, y: -4 }}
-          className="absolute right-5 top-[25%] hidden w-44 bg-white p-1.5 text-foreground shadow-[0_30px_60px_-20px_rgba(60,15,0,0.55)] sm:right-8 md:block lg:w-48"
+          // short laptop viewports: shrink + lift it so it clears the Let's Talk card
+          className="absolute right-5 top-[25%] hidden w-44 bg-white p-1.5 text-foreground shadow-[0_30px_60px_-20px_rgba(60,15,0,0.55)] sm:right-8 md:block lg:w-48 lg:[@media(max-height:820px)]:top-[17%] lg:[@media(max-height:820px)]:w-36 lg:[@media(max-height:620px)]:hidden"
         >
           <div className="aspect-square overflow-hidden">
             <MiniGraph />
@@ -128,7 +129,13 @@ export default function Hero() {
         {/* bottom: name + let's talk */}
         <div className="mt-auto flex items-end justify-between gap-6 pb-6 sm:pb-8">
           <div>
-            <motion.p variants={rise} initial="hidden" animate="visible" custom={0.5} className="text-base font-medium sm:text-lg">
+            <motion.p
+              variants={rise}
+              initial="hidden"
+              animate="visible"
+              custom={0.5}
+              className="text-base font-medium drop-shadow-[0_2px_10px_rgba(80,20,0,0.35)] sm:text-lg"
+            >
               &copy;{year} &middot; {profile.role}
             </motion.p>
             <motion.h1
