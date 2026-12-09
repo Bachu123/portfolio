@@ -27,7 +27,7 @@ export default function Experience() {
   return (
     <section id="experience" className="py-24 lg:py-32">
       <div className="section-container">
-        <SectionHeading index="02" label="Work" title="Experience" description="Two-plus years shipping AI systems at Centific." />
+        <SectionHeading tag="Career journey" title="Purpose-driven AI" muted="for real teams." description="Two-plus years shipping AI systems at Centific, from AIOps to leading agentic systems into production." />
 
         <div className="hairline mb-12 flex items-baseline justify-between">
           <span className="mono-label">Experience log</span>

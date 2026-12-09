@@ -223,9 +223,9 @@ export default function Terminal() {
     <section id="terminal" className="py-24 lg:py-32">
       <div className="section-container">
         <SectionHeading
-          index="04"
-          label="terminal"
-          title="Prefer a shell?"
+          tag="Terminal"
+          title="Prefer a"
+          muted="shell?"
           description="Everything on this page, one command away. Supports history (up/down), tab completion and ctrl+L."
         />
 

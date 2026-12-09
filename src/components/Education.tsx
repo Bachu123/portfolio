@@ -7,7 +7,7 @@ export default function Education() {
   return (
     <section id="education" className="py-24 lg:py-32">
       <div className="section-container">
-        <SectionHeading index="06" label="research & education" title="Papers and schools." />
+        <SectionHeading tag="Research & education" title="Papers &" muted="schools." />
 
         <div className="grid gap-5 lg:grid-cols-[1.2fr_1fr]">
           <motion.a

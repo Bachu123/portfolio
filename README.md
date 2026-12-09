@@ -25,6 +25,7 @@ npm run build    # production build in dist/
 
 All text, links and numbers live in [`src/data/profile.ts`](src/data/profile.ts). Components only render that data.
 The resume served by the site is `public/Mubashir_Buhari_Resume.pdf`.
+The hero photo is `public/images/portrait.webp` (a transparent cut-out) and the small card photo is `public/images/avatar.webp`. Replace both to change the photo; a high-resolution portrait on a plain background gives the sharpest result.
 
 The contact form posts through [FormSubmit](https://formsubmit.co). The first message triggers a one-time activation email to the inbox; confirm it and later messages arrive normally.
 

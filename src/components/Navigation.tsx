@@ -1,52 +1,38 @@
 import { useEffect, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { ArrowUpRight, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { useTheme } from '@/hooks/use-theme';
-import { profile } from '@/data/profile';
+import { experience, profile, projects } from '@/data/profile';
 
 const navItems = [
+  { label: 'Home', id: 'top' },
   { label: 'About', id: 'about' },
-  { label: 'Work', id: 'experience' },
-  { label: 'Projects', id: 'projects' },
+  { label: 'Work', id: 'experience', count: experience.length },
+  { label: 'Projects', id: 'projects', count: projects.length },
   { label: 'Stack', id: 'skills' },
   { label: 'Contact', id: 'contact' },
 ];
 
-function ThemeButton() {
-  const { theme, toggle } = useTheme();
-  return (
-    <button
-      onClick={toggle}
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-foreground/40"
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.span
-          key={theme}
-          initial={{ rotate: -90, opacity: 0 }}
-          animate={{ rotate: 0, opacity: 1 }}
-          exit={{ rotate: 90, opacity: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          {theme === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-        </motion.span>
-      </AnimatePresence>
-    </button>
-  );
-}
+const pad = (n: number) => String(n).padStart(2, '0');
 
 export default function Navigation() {
+  const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState('');
+  const [active, setActive] = useState('top');
+
+  useEffect(() => {
+    const onScroll = () => {
+      const hero = document.getElementById('top');
+      setSolid(window.scrollY > (hero ? hero.offsetHeight - 72 : 600));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setActive(e.target.id);
-        });
-      },
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
       { rootMargin: '-45% 0px -50% 0px' }
     );
     navItems.forEach(({ id }) => {
@@ -56,104 +42,113 @@ export default function Navigation() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
   const go = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     setOpen(false);
+    if (id === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
+    else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <>
-      <motion.header
-        initial={{ y: -24, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className="fixed inset-x-0 top-4 z-50 flex justify-center px-4"
+      <header
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 transition-all duration-300',
+          solid ? 'border-b border-border bg-background/85 text-foreground backdrop-blur-xl' : 'text-white'
+        )}
       >
-        <nav className="flex items-center gap-1 rounded-full border border-border bg-card/80 py-1.5 pl-4 pr-1.5 shadow-[0_4px_24px_rgba(0,0,0,0.06)] backdrop-blur-xl">
-          <a
-            href="#top"
-            onClick={(e) => {
-              e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="mr-2 flex items-center gap-2 text-[13px] font-semibold tracking-tight"
-          >
-            <span className="h-2 w-2 rounded-full bg-accent" />
-            {profile.firstName.toUpperCase()}.AI
-          </a>
+        <nav className="section-container flex h-16 items-center justify-between sm:h-[72px]">
+          <button onClick={() => go('top')} className="text-[17px] font-semibold tracking-tight">
+            {profile.firstName}
+            <sup className="ml-0.5 text-[10px]">&reg;</sup>
+          </button>
 
-          <span className="mx-1 hidden h-4 w-px bg-border md:block" />
-
-          <div className="hidden items-center md:flex">
+          <div className="hidden items-center gap-10 md:flex">
             {navItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => go(item.id)}
                 className={cn(
-                  'relative px-3.5 py-1.5 text-[13px] transition-colors',
-                  active === item.id ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                  'text-[13px] underline-offset-[6px] transition-opacity hover:opacity-100',
+                  active === item.id ? 'underline decoration-1 opacity-100' : 'opacity-80 hover:underline'
                 )}
               >
                 {item.label}
-                {active === item.id && (
-                  <motion.span
-                    layoutId="nav-dot"
-                    className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-accent"
-                  />
-                )}
+                {item.count !== undefined && <span className="ml-1 text-[10px] opacity-60">({pad(item.count)})</span>}
               </button>
             ))}
           </div>
 
-          <span className="mx-1 hidden h-4 w-px bg-border md:block" />
-
-          <a
-            href={profile.resume}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden rounded-full bg-primary px-3.5 py-1.5 text-[13px] font-medium text-primary-foreground transition-opacity hover:opacity-85 sm:block"
-          >
-            Resume
-          </a>
-          <ThemeButton />
-          <button
-            className="flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground md:hidden"
-            onClick={() => setOpen((o) => !o)}
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-          >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          <button onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="group flex h-10 w-10 flex-col items-end justify-center gap-[7px] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[hsl(var(--orange))] focus-visible:ring-offset-2 focus-visible:ring-offset-transparent">
+            <span className="h-[1.5px] w-8 bg-current transition-all group-hover:w-6" />
+            <span className="h-[1.5px] w-8 bg-current" />
           </button>
         </nav>
-      </motion.header>
+      </header>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            className="fixed inset-x-4 top-20 z-40 md:hidden"
+            initial={{ clipPath: 'circle(0% at calc(100% - 3rem) 2.25rem)' }}
+            animate={{ clipPath: 'circle(150% at calc(100% - 3rem) 2.25rem)' }}
+            exit={{ clipPath: 'circle(0% at calc(100% - 3rem) 2.25rem)' }}
+            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+            className="dark fixed inset-0 z-[70] flex flex-col bg-[#0d0d0d] text-foreground"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
           >
-            <div className="panel space-y-1 bg-card p-2 shadow-xl">
-              {navItems.map((item, i) => (
-                <button
-                  key={item.id}
-                  onClick={() => go(item.id)}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm hover:bg-secondary"
-                >
-                  <span className="font-mono text-[11px] text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
-                  {item.label}
-                </button>
-              ))}
-              <a
-                href={profile.resume}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-1 flex items-center justify-center rounded-xl bg-primary px-3 py-3 text-sm font-medium text-primary-foreground"
-              >
-                Resume
+            <div className="section-container flex h-16 w-full items-center justify-between sm:h-[72px]">
+              <span className="text-[17px] font-semibold tracking-tight">
+                {profile.firstName}
+                <sup className="ml-0.5 text-[10px]">&reg;</sup>
+              </span>
+              <button onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-10 w-10 items-center justify-center rounded-full border border-border hover:border-foreground/40">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            <div className="section-container flex w-full flex-1 flex-col justify-center">
+              <ul>
+                {navItems.map((item, i) => (
+                  <motion.li
+                    key={item.id}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0, transition: { delay: 0.25 + i * 0.05, duration: 0.5 } }}
+                    className="border-b border-border"
+                  >
+                    <button onClick={() => go(item.id)} className="group flex w-full items-baseline gap-5 py-3 text-left sm:py-4">
+                      <span className="font-mono text-xs text-muted-foreground">{pad(i + 1)}</span>
+                      <span className="display text-[clamp(2.2rem,7vw,5rem)] transition-colors group-hover:text-[hsl(var(--orange))]">{item.label}</span>
+                      {item.count !== undefined && <span className="font-mono text-xs text-muted-foreground">({pad(item.count)})</span>}
+                    </button>
+                  </motion.li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="section-container flex w-full flex-wrap items-center justify-between gap-4 py-8 text-sm text-muted-foreground">
+              <a href={`mailto:${profile.email}`} className="hover:text-foreground">
+                {profile.email}
               </a>
+              <div className="flex gap-6">
+                {[
+                  ['LinkedIn', profile.linkedin],
+                  ['GitHub', profile.github],
+                  ['Resume', profile.resume],
+                ].map(([label, href]) => (
+                  <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-foreground">
+                    {label}
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                ))}
+              </div>
             </div>
           </motion.div>
         )}

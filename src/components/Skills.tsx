@@ -1,66 +1,7 @@
 import { motion } from 'framer-motion';
-import type { IconType } from 'react-icons';
-import {
-  SiApachehadoop,
-  SiApachesuperset,
-  SiCplusplus,
-  SiExpress,
-  SiFirebase,
-  SiFlask,
-  SiGit,
-  SiJavascript,
-  SiLangchain,
-  SiMongodb,
-  SiMysql,
-  SiNodedotjs,
-  SiOpenai,
-  SiOpenjdk,
-  SiPostgresql,
-  SiPython,
-  SiPytorch,
-  SiReact,
-  SiRedis,
-  SiScikitlearn,
-  SiSupabase,
-  SiTailwindcss,
-  SiTensorflow,
-  SiTypescript,
-  SiVuedotjs,
-} from 'react-icons/si';
-import { TbBrandAzure } from 'react-icons/tb';
+import { brand } from '@/lib/brands';
 import SectionHeading from '@/components/SectionHeading';
 import { languages, skills } from '@/data/profile';
-
-// Brand icon + brand colour for tools that have one. Concepts get a neutral marker.
-const brand: Record<string, [IconType, string]> = {
-  PyTorch: [SiPytorch, '#EE4C2C'],
-  TensorFlow: [SiTensorflow, '#FF6F00'],
-  'scikit-learn': [SiScikitlearn, '#F7931E'],
-  LangChain: [SiLangchain, 'currentColor'],
-  LangGraph: [SiLangchain, 'currentColor'],
-  'OpenAI API': [SiOpenai, 'currentColor'],
-  Python: [SiPython, '#3776AB'],
-  TypeScript: [SiTypescript, '#3178C6'],
-  JavaScript: [SiJavascript, '#E3B500'],
-  'C++': [SiCplusplus, '#00599C'],
-  Java: [SiOpenjdk, '#E76F00'],
-  Flask: [SiFlask, 'currentColor'],
-  'Node.js': [SiNodedotjs, '#5FA04E'],
-  Express: [SiExpress, 'currentColor'],
-  React: [SiReact, '#149ECA'],
-  Vue: [SiVuedotjs, '#4FC08D'],
-  'Tailwind CSS': [SiTailwindcss, '#06B6D4'],
-  PostgreSQL: [SiPostgresql, '#4169E1'],
-  MySQL: [SiMysql, '#4479A1'],
-  MongoDB: [SiMongodb, '#47A248'],
-  Redis: [SiRedis, '#DC382D'],
-  Supabase: [SiSupabase, '#3ECF8E'],
-  Firebase: [SiFirebase, '#F5A300'],
-  'Apache Superset': [SiApachesuperset, '#20A6C9'],
-  Hadoop: [SiApachehadoop, '#2F7BC4'],
-  Git: [SiGit, '#F05032'],
-  'Microsoft Azure': [TbBrandAzure, '#0078D4'],
-};
 
 function Row({ name }: { name: string }) {
   const entry = brand[name];
@@ -85,7 +26,7 @@ export default function Skills() {
   return (
     <section id="skills" className="py-24 lg:py-32">
       <div className="section-container">
-        <SectionHeading index="05" label="Stack" title="Technical Stack" description="Tools of the trade." />
+        <SectionHeading tag="Stack" title="Technical" muted="stack." description="Tools of the trade." />
 
         <div className="grid gap-x-16 gap-y-14 md:grid-cols-2">
           {skills.map((s, i) => (
